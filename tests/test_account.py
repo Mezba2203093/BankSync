@@ -53,3 +53,9 @@ def test_current_beyond_overdraft_is_refused():
     acc = AccountFactory.create("Current", account_id=2, balance=0)
     with pytest.raises(InsufficientFunds):
         acc.withdraw(10001)
+
+
+def test_withdraw_must_be_positive():
+    acc = AccountFactory.create("Savings", account_id=1, balance=1000)
+    with pytest.raises(ValueError):
+        acc.withdraw(-50)
