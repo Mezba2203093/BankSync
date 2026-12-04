@@ -23,8 +23,14 @@ def init_db():
         customer_id INTEGER NOT NULL,
         account_type TEXT DEFAULT 'Savings',
         balance REAL DEFAULT 0.0,
+        cumulative_risk REAL DEFAULT 0.0,
         FOREIGN KEY (customer_id) REFERENCES "Customer"(customer_id)
     )''')
+    # Add cumulative_risk to databases created before this column existed
+    cols = [row[1] for row in c.execute('PRAGMA table_info("Account")')]
+    if 'cumulative_risk' not in cols:
+        c.execute(
+            'ALTER TABLE "Account" ADD COLUMN cumulative_risk REAL DEFAULT 0.0')
 
     c.execute('''CREATE TABLE IF NOT EXISTS "Transaction" (
         transaction_id INTEGER PRIMARY KEY AUTOINCREMENT,
