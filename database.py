@@ -7,8 +7,8 @@ def get_connection():
     return sqlite3.connect(DB_NAME)
 
 
-def init_db():
-    conn = get_connection()
+def create_schema(conn):
+    """Create all tables on the given connection (safe to run many times)."""
     c = conn.cursor()
 
     c.execute('''CREATE TABLE IF NOT EXISTS "Customer" (
@@ -57,6 +57,11 @@ def init_db():
     )''')
 
     conn.commit()
+
+
+def init_db():
+    conn = get_connection()
+    create_schema(conn)
     conn.close()
     print("Database checked/initialized successfully!")
 
