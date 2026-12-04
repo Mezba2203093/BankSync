@@ -465,5 +465,5 @@ def logout():
 
 # ---------- RUN ----------
 if __name__ == '__main__':
-    # db.init_db() <= commented so it doesnt wipe data in restart
+    db.init_db()  # <= commented so it doesnt wipe data in restart
     app.run(debug=True, port=5000)
