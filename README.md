@@ -17,7 +17,8 @@ The main goal of this project was to combine traditional Database Management (DB
 * Database: SQLite
 * AI / Machine Learning: Pandas, Numpy, Scikit-Learn
 * Frontend: HTML, CSS, Chart.js
-* Version Control: Git & GitHub
+* Version Control: Git & GitHub with feature branches and pull requests
+
 
 #  How to Run It Locally
 
