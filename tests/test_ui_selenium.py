@@ -5,7 +5,8 @@ database, so your real bank.db is never touched. The ML model is replaced
 with a fixed "Normal" answer here; it has its own tests in test_detectors.py.
 """
 from werkzeug.serving import make_server
-from selenium.webdriver.support.ui import Select
+from selenium.webdriver.support.ui import Select, WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.common.by import By
 from selenium import webdriver
 import re
@@ -49,6 +50,18 @@ def browser(live_server):
     driver.quit()
 
 
+def submit_and_read(browser):
+    """Click the form's button and wait until the NEW page has loaded.
+
+    Without the wait, Selenium can read the old page while the browser is
+    still navigating, which raises StaleElementReferenceException.
+    """
+    old_body = browser.find_element(By.TAG_NAME, "body")
+    browser.find_element(By.TAG_NAME, "button").click()
+    WebDriverWait(browser, 10).until(EC.staleness_of(old_body))
+    return browser.find_element(By.TAG_NAME, "body").text
+
+
 def create_account(browser, name, email, deposit):
     browser.get(f"{BASE}/create_account")
     browser.find_element(By.NAME, "name").send_keys(name)
@@ -58,8 +71,7 @@ def create_account(browser, name, email, deposit):
     deposit_box = browser.find_element(By.NAME, "initial_deposit")
     deposit_box.clear()
     deposit_box.send_keys(str(deposit))
-    browser.find_element(By.TAG_NAME, "button").click()
-    page = browser.find_element(By.TAG_NAME, "body").text
+    page = submit_and_read(browser)
     assert "Account Created Successfully" in page
     return int(re.search(r"Account ID:\s*(\d+)", page).group(1))
 
@@ -69,15 +81,13 @@ def transfer(browser, sender, receiver, amount):
     browser.find_element(By.NAME, "sender_id").send_keys(str(sender))
     browser.find_element(By.NAME, "receiver_id").send_keys(str(receiver))
     browser.find_element(By.NAME, "amount").send_keys(str(amount))
-    browser.find_element(By.TAG_NAME, "button").click()
-    return browser.find_element(By.TAG_NAME, "body").text
+    return submit_and_read(browser)
 
 
 def balance_of(browser, account_id):
     browser.get(f"{BASE}/balance")
     browser.find_element(By.NAME, "account_id").send_keys(str(account_id))
-    browser.find_element(By.TAG_NAME, "button").click()
-    page = browser.find_element(By.TAG_NAME, "body").text
+    page = submit_and_read(browser)
     return float(re.search(r"Balance:\s*\$([\d.]+)", page).group(1))
 
 
